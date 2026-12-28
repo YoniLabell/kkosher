@@ -50,3 +50,12 @@
 
 https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
 https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+
+
+## עדכון QA
+
+תווים בלתי נראים של כיווניות ומקף רך מנוקים מהטקסט שחולץ ומשדות החיפוש, גם בגבול ה־API. שורות הטקסט כוללות כפתור חיפוש. הוספה או הסרה של תמונות שומרת את הטקסט הקודם ומסמנת אותו כלא מעודכן, עם אפשרות לחילוץ מחדש.
+
+משמעות שדות התאריך טרם אומתה מול תעודה. מוצגים תאריך 1 ותאריך 2 והבהרה שתוקף האישור מחייב אימות מול התעודה; אין להסיק תוקף אוטומטית. השמות הפנימיים של השדות אינם מוצגים.
+
+אם החיבור למאגר מפסיק לעבוד בכלל הדפדפנים, יש לבדוק תחילה אם data.gov.il עדיין מחזיר Access-Control-Allow-Origin: *.
