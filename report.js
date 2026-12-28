@@ -1,7 +1,7 @@
 'use strict';
 (function(root){
 const SOURCE='https://data.gov.il/dataset/1a49cbba-3722-4a67-9c20-9895697d0373';
-const fields={name4:'שם המוצר',name5:'שם המוצר בלועזית',name6:'היצרן',name2:'מדינת הייצור',name1:'היבואן',name3:'גוף הכשרות כפי שמופיע במאגר',name10:'סיווג ומידע נוסף',name8:'תאריך 1 במקור — משמעותו לא אומתה',name9:'תאריך 2 במקור — משמעותו לא אומתה',name11:'פרט נוסף 1',name12:'פרט נוסף 2',name14:'פרט נוסף 3',name15:'פרט נוסף 4'};
+const fields={name4:'שם המוצר',name5:'שם המוצר בלועזית',name6:'היצרן',name2:'מדינת הייצור',name1:'היבואן',name3:'גוף הכשרות כפי שמופיע במאגר',name10:'סיווג ומידע נוסף',name8:'תאריך 1 כפי שפורסם',name9:'תאריך 2 כפי שפורסם',name11:'פרט נוסף 1',name12:'פרט נוסף 2',name14:'פרט נוסף 3',name15:'פרט נוסף 4'};
 const $=id=>document.getElementById(id);
 let current=null,session=0,libraries;
 function elem(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}
@@ -12,7 +12,7 @@ function makePage(number,generated){
  const page=elem('section',undefined,'report-page');page.setAttribute('dir','rtl');
  const head=elem('header',undefined,'report-header');const brand=elem('div');brand.append(elem('strong','KKOSHER'),elem('span','תמצית מידע על מוצר מיובא'));head.append(brand,elem('div','מסמך מידע\nאינו תעודת הכשר','report-header-note'));
  const title=elem('div',undefined,'report-title');title.append(elem('h1','תמצית פרטי מוצר ואישור ייבוא'),elem('p','Imported product • public database summary'),elem('div','הופק על ידי KKOSHER מהמאגר הממשלתי. אינו מסמך רשמי ואינו מעיד על כשרות או תוקף.','report-disclaimer'));
- const content=elem('div',undefined,'report-content');const foot=elem('footer',undefined,'report-footer');foot.append(elem('span','הופק: '+stamp(generated)),elem('span',`עמוד ${number}`));
+ const content=elem('div',undefined,'report-content');const foot=elem('footer',undefined,'report-footer');foot.append(elem('span','הופק: '+stamp(generated)),elem('span','מקור: data.gov.il'),elem('span',`עמוד ${number}`));
  page.append(head,title,content,foot);return {page,content,foot};
 }
 function build(record,retrievedAt,generated){
@@ -26,7 +26,7 @@ function build(record,retrievedAt,generated){
  blocks.push(row('מועד קבלת הנתונים מהמאגר',retrievedAt?stamp(retrievedAt):'לא נמסר'));
  if(record._id!==undefined)blocks.push(row('מזהה הרשומה במאגר',record._id));
  blocks.push(row('מקור המידע',SOURCE));
- for(const block of blocks){active.content.append(block);if(active.content.scrollHeight>active.content.clientHeight){block.remove();if(!active.content.children.length){host.remove();throw Error('התוכן ארוך מדי לעמוד. נסו להעתיק את הפרטים במקום להוריד PDF.')}active=newPage();active.content.append(block);if(active.content.scrollHeight>active.content.clientHeight){host.remove();throw Error('לא ניתן לעמד את המסמך.')}}}
+ for(const block of blocks){active.content.append(block);if(active.content.scrollHeight>active.content.clientHeight){block.remove();let carry;if(active.content.lastElementChild?.classList.contains('report-section-title')){carry=active.content.lastElementChild;carry.remove()}if(!active.content.children.length){host.remove();throw Error('התוכן ארוך מדי לעמוד. נסו להעתיק את הפרטים במקום להוריד PDF.')}active=newPage();if(carry)active.content.append(carry);active.content.append(block);if(active.content.scrollHeight>active.content.clientHeight){host.remove();throw Error('לא ניתן לעמד את המסמך.')}}}
  for(let i=0;i<pages.length;i++)pages[i].foot.lastChild.textContent=`עמוד ${i+1} מתוך ${pages.length}`;
  pages.forEach(p=>p.page.remove());host.remove();return pages.map(p=>p.page);
 }
