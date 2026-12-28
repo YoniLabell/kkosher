@@ -26,8 +26,8 @@ const $=id=>w.document.getElementById(id);const tick=()=>new Promise(r=>setTimeo
  assert.equal($('ocrText').value,original);assert.equal($('ocrPanel').hidden,false);assert.match($('ocrState').textContent,/השתנתה/);assert.equal($('extractAgain').hidden,false);
  $('ocrLines').querySelector('button').click();await tick();assert.equal($('query').value,'שוקולד חלב');assert.equal($('textPane').hidden,false);
  w.qa.renderCard({name4:'מוצר',name8:'18/12/2026',name9:'15/07/2026',name11:'detail',rank:1});
- assert(!/name8|name9|name11/.test($('results').textContent));assert.match($('results').textContent,/תוקף האישור לא אומת/);
- $('results').querySelector('button').click();await tick();assert(!/name8|name9|name11|rank/.test(copied));assert.match(copied,/תאריך 1/);
+ assert(!/name8|name9|name11/.test($('results').textContent));assert.match($('results').textContent,/יש לוודא התאמה/);
+ $('results').querySelector('button').click();await tick();assert(!/name8|name9|name11|rank/.test(copied));assert.match(copied,/תוקף האישור עד/);
  $('clear').click();assert.equal($('ocrText').value,'');assert.equal($('ocrLines').children.length,0);assert.equal($('ocrPanel').hidden,true);assert.equal($('photoPane').hidden,false);assert.equal($('resultsSection').hidden,true);
  dom.window.close();console.log('PASS QA: invisible marks, preserved text, stale notice, line search, validation heading, labels/copy and reset');
 })().catch(e=>{console.error(e);process.exitCode=1;dom.window.close()});

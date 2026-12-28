@@ -1,8 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id),{fields}=KosherSearch;
-const labels={...fields,name8:'תאריך 1 בתעודה',name9:'תאריך 2 בתעודה',name10:'סיווג / מידע נוסף',name11:'פרט נוסף 1',name12:'פרט נוסף 2',name14:'פרט נוסף 3',name15:'פרט נוסף 4'};
+const labels={...fields,name8:'תוקף האישור עד',name9:'תאריך הנפקה',name10:'סיווג / מידע נוסף',name11:'פרט נוסף 1',name12:'פרט נוסף 2',name14:'פרט נוסף 3',name15:'פרט נוסף 4'};
 const {cleanText}=KosherAPI;
-const validityNote='תוקף האישור לא אומת. יש לבדוק את התאריכים ומשמעותם מול התעודה המקורית.';
+const validityNote='יש לוודא התאמה בין פרטי האישור, תנאיו וסימון הכשרות לבין אריזת המוצר.';
 const status=t=>{$('status').textContent=t;$('feedback').classList.toggle('is-error',/נכשל|לא ניתן|לא זמין|לא תקין/.test(t))};
 let activeParams=null,nextOffset=null,controller=null,generation=0,displayed=0;
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
@@ -44,7 +44,7 @@ function renderCard(r,retrievedAt){
  const grid=el('div',undefined,'details');Object.entries(labels).forEach(([key,title])=>{if(!r[key])return;const item=el('div');item.append(el('b',title),el('span',r[key]));grid.append(item)});
  details.append(grid,el('p',validityNote,'notice'));if(r.description)details.append(el('p',r.description,'notes'));
  const copy=el('button','העתקת פרטי האישור','secondary');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(Object.entries({...labels,description:'הערות ותנאי האישור'}).filter(([key])=>r[key]).map(([key,label])=>`${label}: ${r[key]}`).concat(validityNote).join('\n'));copy.textContent='הועתק ✓'}catch{status('אפשר לסמן ולהעתיק את הפרטים ידנית. ההעתקה האוטומטית חסומה בדפדפן.')}};
- details.append(copy);c.append(details);const downloads=el('div',undefined,'card-download'),preview=el('button','תצוגה והורדת PDF','secondary');preview.type='button';preview.onclick=()=>KosherReport.open(r,retrievedAt);downloads.append(preview,el('span','תמצית מידע לשמירה ולשיתוף'));c.append(downloads);$('results').append(c);
+ details.append(copy);c.append(details);const downloads=el('div',undefined,'card-download'),preview=el('button','תעודת הכשר · PDF','secondary');preview.type='button';preview.onclick=()=>KosherReport.open(r,retrievedAt);downloads.append(preview,el('span','כל המוצרים הכלולים בתעודה'));c.append(downloads);$('results').append(c);
 }
 $('form').onsubmit=e=>{e.preventDefault();search()};$('more').onclick=()=>{if(nextOffset!==null)search(true)};$('sort').onchange=()=>{if(activeParams)search()};
 let ocrGeneration=0;
