@@ -28,14 +28,14 @@ async function search(append=false){
  if(!append){$('results').replaceChildren();$('heading').textContent='מחפש במאגר…';$('more').hidden=true;displayed=0;nextOffset=null;activeParams=null}
  $('resultsSection').hidden=false;$('emptyState').hidden=true;$('spinner').hidden=false;$('stepNumber').textContent='03';$('stepTitle').textContent='מוצאים את המידע שלכם';$('resultQuery').textContent='תוצאות עבור '+(params.get('q')||'הפרטים שבחרתם');status('מחפשים במאגר הממשלתי…');const timer=setTimeout(()=>controller?.signal===signal&&controller.abort(),30000);
  try{const data=await KosherAPI.search(p,signal);if(current!==generation)return;
- activeParams=new URLSearchParams(params);nextOffset=data.next_offset;data.records.forEach(renderCard);displayed+=data.records.length;
+ activeParams=new URLSearchParams(params);nextOffset=data.next_offset;data.records.forEach(r=>renderCard(r,data.retrieved_at));displayed+=data.records.length;
  $('heading').textContent=`${data.total.toLocaleString('he-IL')} תוצאות לחיפוש שלכם`;$('more').hidden=nextOffset===null;
  if(!data.total){$('emptyState').hidden=false;$('emptyTitle').textContent='לא מצאנו התאמה הפעם';$('emptyMessage').textContent='נסו פחות מילים, את שם היבואן או את השם באנגלית. היעדר רשומה אינו קביעה לגבי כשרות המוצר.';$('retrySearch').hidden=true}
  if(!append)$('resultsSection').scrollIntoView({behavior:'smooth',block:'start'});
  status(data.total?`המידע התקבל. עכשיו משווים את הפרטים לאריזה שלכם.`:'לא נמצאו רשומות. נסו מילים שלמות אחרות או הסירו מסננים.');
  }catch(error){if(current!==generation)return;status(error.name==='AbortError'?'הבקשה ארכה יותר מדי זמן. נסו שוב.':(error instanceof TypeError?'לא ניתן להתחבר למאגר הממשלתי. בדקו חיבור לאינטרנט ונסו שוב.':error.message));if(!append){$('heading').textContent='החיפוש לא הושלם';$('emptyState').hidden=false;$('emptyTitle').textContent='החיבור התעכב';$('emptyMessage').textContent=error.name==='AbortError'?'המאגר לא ענה בזמן. אפשר לנסות שוב בעוד רגע.':error.message;$('retrySearch').hidden=false}}finally{clearTimeout(timer);if(current===generation){controller=null;busy(false);$('spinner').hidden=true}}
 }
-function renderCard(r){
+function renderCard(r,retrievedAt){
  const c=el('article',undefined,'card');
  c.append(el('span','רשומה במאגר אישורי הייבוא','badge'),el('h3',r.name4||r.name5||'מוצר ללא שם'));
  const summary=el('div',undefined,'card-summary');for(const v of [r.name1,r.name2])if(v)summary.append(el('span',v));c.append(summary);
@@ -44,7 +44,7 @@ function renderCard(r){
  const grid=el('div',undefined,'details');Object.entries(labels).forEach(([key,title])=>{if(!r[key])return;const item=el('div');item.append(el('b',title),el('span',r[key]));grid.append(item)});
  details.append(grid,el('p',validityNote,'notice'));if(r.description)details.append(el('p',r.description,'notes'));
  const copy=el('button','העתקת פרטי האישור','secondary');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(Object.entries({...labels,description:'הערות ותנאי האישור'}).filter(([key])=>r[key]).map(([key,label])=>`${label}: ${r[key]}`).concat(validityNote).join('\n'));copy.textContent='הועתק ✓'}catch{status('אפשר לסמן ולהעתיק את הפרטים ידנית. ההעתקה האוטומטית חסומה בדפדפן.')}};
- details.append(copy);c.append(details);$('results').append(c);
+ details.append(copy);c.append(details);const downloads=el('div',undefined,'card-download'),preview=el('button','תצוגה והורדת PDF','secondary');preview.type='button';preview.onclick=()=>KosherReport.open(r,retrievedAt);downloads.append(preview,el('span','תמצית מידע לשמירה ולשיתוף'));c.append(downloads);$('results').append(c);
 }
 $('form').onsubmit=e=>{e.preventDefault();search()};$('more').onclick=()=>{if(nextOffset!==null)search(true)};$('sort').onchange=()=>{if(activeParams)search()};
 let ocrGeneration=0;
