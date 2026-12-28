@@ -6,6 +6,7 @@ const marks='\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\
 assert.equal(cleanText(marks+'שוקולד חלב'+marks),'שוקולד חלב');
 assert.equal(cleanText('Milk Chocolate\n12% - שָׁלוֹם'),'Milk Chocolate\n12% - שָׁלוֹם');
 const dom=new JSDOM(fs.readFileSync(__dirname+'/index.html','utf8'),{url:'https://example.test',runScripts:'outside-only'}),w=dom.window;
+w.HTMLElement.prototype.scrollIntoView=function(){};
 w.AbortSignal.timeout=()=>undefined;w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
 let requests=[],copied='';w.navigator.clipboard={writeText:async t=>copied=t};
 w.eval(fs.readFileSync(__dirname+'/search.js','utf8'));
@@ -23,10 +24,10 @@ const $=id=>w.document.getElementById(id);const tick=()=>new Promise(r=>setTimeo
  $('ocrText').value='\u200fשוקולד חלב\u200e\nMilk Chocolate';$('ocrPanel').hidden=false;w.qa.renderOcrLines();
  const original=$('ocrText').value;$('previews').querySelector('button').click();
  assert.equal($('ocrText').value,original);assert.equal($('ocrPanel').hidden,false);assert.match($('ocrState').textContent,/השתנתה/);assert.equal($('extractAgain').hidden,false);
- $('ocrLines').querySelector('button').click();await tick();assert.equal($('query').value,'שוקולד חלב');
+ $('ocrLines').querySelector('button').click();await tick();assert.equal($('query').value,'שוקולד חלב');assert.equal($('textPane').hidden,false);
  w.qa.renderCard({name4:'מוצר',name8:'18/12/2026',name9:'15/07/2026',name11:'detail',rank:1});
  assert(!/name8|name9|name11/.test($('results').textContent));assert.match($('results').textContent,/תוקף האישור לא אומת/);
  $('results').querySelector('button').click();await tick();assert(!/name8|name9|name11|rank/.test(copied));assert.match(copied,/תאריך 1/);
- $('clear').click();assert.equal($('ocrText').value,'');assert.equal($('ocrLines').children.length,0);assert.equal($('ocrPanel').hidden,true);
+ $('clear').click();assert.equal($('ocrText').value,'');assert.equal($('ocrLines').children.length,0);assert.equal($('ocrPanel').hidden,true);assert.equal($('photoPane').hidden,false);assert.equal($('resultsSection').hidden,true);
  dom.window.close();console.log('PASS QA: invisible marks, preserved text, stale notice, line search, validation heading, labels/copy and reset');
 })().catch(e=>{console.error(e);process.exitCode=1;dom.window.close()});
