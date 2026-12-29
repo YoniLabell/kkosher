@@ -6,3 +6,6 @@
 
 
 .continued-table thead{display:none}
+
+/* Match the supplied certificate's table and title spacing. */
+.official-title{margin-top:-5px}.official-title p{margin-bottom:5px}.official-identity{min-height:46px}.official-products-table{width:83%;margin-right:0;margin-left:auto;background:#a7caeb;color:#000;font-size:16px;line-height:1.05}.official-products-table th{width:auto!important;font-size:16px;background:#a7caeb;border:2px solid #6686a8;padding:3px}.official-products-table td{border:2px solid #6686a8;padding:4px;line-height:1.05}.official-page .report-content{height:772px}

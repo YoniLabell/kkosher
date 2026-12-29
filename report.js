@@ -33,11 +33,11 @@ function build(certificate){
  const columns=[['product','שם המוצר']];if(certificate.rows.some(r=>r.name14))columns.push(['name14','תאריך ייצור']);if(certificate.rows.some(r=>r.name11))columns.push(['name11','קוד ייצור']);if(certificate.rows.some(r=>r.name15))columns.push(['name15','תאריך אחרון לשיווק']);
  const useTable=columns.length>1;
  certificate.rows.forEach((item,index)=>{
-  const product=[item.name4,item.name5].filter(Boolean).join(' - ');
+  const product=[item.name4,item.name5].filter(Boolean).join(useTable?' -\n':' - ');
   if(useTable){
    const parts=columns.map(([key])=>chunks(key==='product'?product:item[key]||'',450));const count=Math.max(...parts.map(v=>v.length),1);
    for(let fragment=0;fragment<count;fragment++){
-    const table=elem('table',undefined,'official-products-table');if(index>0||fragment>0)table.classList.add('continued-table');const thead=elem('thead'),headRow=elem('tr');for(const [,label] of columns)headRow.append(elem('th',label));thead.append(headRow);table.append(thead);const tr=elem('tr');for(let c=0;c<columns.length;c++){const cell=elem('td',parts[c][fragment]||'');if(columns[c][0]!=='product')cell.className='batch-cell';tr.append(cell)}const tbody=elem('tbody');tbody.append(tr);table.append(tbody);blocks.push(table);
+    const table=elem('table',undefined,'official-products-table');const colgroup=elem('colgroup');for(let c=0;c<columns.length;c++){const col=elem('col');col.style.width=(columns.length===3?[40,23,37][c]:c===0?40:60/(columns.length-1))+'%';colgroup.append(col)}table.append(colgroup);if(index>0||fragment>0)table.classList.add('continued-table');const thead=elem('thead'),headRow=elem('tr');for(const [,label] of columns)headRow.append(elem('th',label));thead.append(headRow);table.append(thead);const tr=elem('tr');for(let c=0;c<columns.length;c++){const cell=elem('td',parts[c][fragment]||'');if(columns[c][0]!=='product')cell.className='batch-cell';tr.append(cell)}const tbody=elem('tbody');tbody.append(tr);table.append(tbody);blocks.push(table);
    }
   }else chunks(product).forEach((part,i)=>blocks.push(elem('p',`${i?'(המשך)':(index+1)+'.'} ${part}`,'official-product')));
   if(item.name12)for(const part of chunks(item.name12))blocks.push(detail('מידע נוסף למוצר '+(index+1),part));
