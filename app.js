@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),{fields}=KosherSearch;
-const labels={...fields,name8:'תוקף האישור עד',name9:'תאריך הנפקה',name10:'סיווג / מידע נוסף',name11:'פרט נוסף 1',name12:'פרט נוסף 2',name14:'פרט נוסף 3',name15:'פרט נוסף 4'};
+const labels={...fields,name8:'תוקף האישור עד',name9:'תאריך הנפקה',name10:'סיווג / מידע נוסף',name11:'קוד ייצור',name12:'מידע נוסף למוצר',name14:'תאריך ייצור',name15:'תאריך אחרון לשיווק'};
 const {cleanText}=KosherAPI;
 const validityNote='יש לוודא התאמה בין פרטי האישור, תנאיו וסימון הכשרות לבין אריזת המוצר.';
 const status=t=>{$('status').textContent=t;$('feedback').classList.toggle('is-error',/נכשל|לא ניתן|לא זמין|לא תקין/.test(t))};
